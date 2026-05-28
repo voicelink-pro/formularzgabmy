@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoiceLink — Zgłoszenie do pilotażu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary-50: #f0f6ff; --primary-100: #e0edff; --primary-200: #c2dbff;
+  --primary-300: #94c0ff; --primary-400: #7db2ff; --primary-500: #64a4ff;
+  --primary-600: #4b87e0; --primary-700: #3a6bbf; --primary-800: #31579a;
+  --primary-900: #2c4a7d; --primary-950: #000000;
+  --accent-500: #1a9af0;
+  --surface-50: #f8fafc; --surface-100: #f1f5f9; --surface-200: #e2e8f0;
+  --surface-300: #cbd5e1; --surface-400: #94a3b8; --surface-500: #64748b; --surface-600: #475569;
+  --emerald-50: #ecfdf5; --emerald-100: #d1fae5; --emerald-500: #10b981; --emerald-600: #059669;
+  --violet-50: #f5f3ff; --violet-500: #8b5cf6;
+  --amber-50: #fffbeb; --amber-500: #f59e0b;
+  --red-500: #ef4444;
+}
+html { font-size: 15px; }
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--surface-100);
+  color: var(--primary-950);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+::selection { background-color: var(--primary-100); color: var(--primary-900); }
+
+.container {
+  width: 100%;
+  max-width: 560px;
+}
+
+.logo-section {
+  text-align: center;
+  margin-bottom: 32px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s ease-out 0.1s forwards;
+}
+.logo-section img {
+  height: 56px;
+  width: auto;
+  margin-bottom: 20px;
+}
+
+.hero-text {
+  text-align: center;
+  margin-bottom: 36px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s ease-out 0.25s forwards;
+}
+.hero-text .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--emerald-600);
+  background: var(--emerald-50);
+  border: 1px solid var(--emerald-100);
+  padding: 6px 16px;
+  border-radius: 100px;
+  margin-bottom: 16px;
+}
+.hero-text h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  margin-bottom: 12px;
+}
+.hero-text h1 .highlight { color: var(--primary-500); }
+.hero-text p {
+  font-size: 0.88rem;
+  color: var(--surface-500);
+  line-height: 1.7;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.form-card {
+  background: white;
+  border-radius: 20px;
+  padding: 36px 36px 32px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.06);
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s ease-out 0.4s forwards;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.form-grid .full { grid-column: 1 / -1; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--surface-400);
+}
+.field input {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+  color: var(--primary-950);
+  background: var(--surface-50);
+  border: 1.5px solid var(--surface-200);
+  border-radius: 12px;
+  padding: 13px 16px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.field input::placeholder {
+  color: var(--surface-300);
+}
+.field input:focus {
+  border-color: var(--primary-400);
+  box-shadow: 0 0 0 3px var(--primary-50);
+  background: white;
+}
+
+.submit-btn {
+  width: 100%;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: white;
+  background: var(--primary-500);
+  border: none;
+  border-radius: 12px;
+  padding: 15px 24px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  margin-top: 8px;
+  letter-spacing: -0.01em;
+}
+.submit-btn:hover {
+  background: var(--primary-600);
+  box-shadow: 0 4px 16px rgba(100,164,255,0.3);
+}
+.submit-btn:active {
+  transform: scale(0.985);
+}
+.submit-btn:disabled {
+  background: var(--surface-300);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+.submit-btn .spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.status-msg {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.status-msg.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.status-msg.success {
+  color: var(--emerald-600);
+  background: var(--emerald-50);
+  border: 1px solid var(--emerald-100);
+}
+.status-msg.error {
+  color: var(--red-500);
+  background: #fef2f2;
+  border: 1px solid #fee2e2;
+}
+
+.footer-info {
+  text-align: center;
+  margin-top: 24px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s ease-out 0.55s forwards;
+}
+.footer-info p {
+  font-size: 0.68rem;
+  color: var(--surface-400);
+  line-height: 1.6;
+}
+.footer-info a {
+  color: var(--primary-500);
+  text-decoration: none;
+}
+
+.stats-row {
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+  margin-top: 20px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s ease-out 0.65s forwards;
+}
+.stat-mini {
+  text-align: center;
+}
+.stat-mini-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--primary-500);
+  font-family: 'JetBrains Mono', monospace;
+}
+.stat-mini-value.emerald { color: var(--emerald-500); }
+.stat-mini-label {
+  font-size: 0.55rem;
+  color: var(--surface-400);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+
+@keyframes fadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 520px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .form-card { padding: 28px 24px 24px; }
+  .hero-text h1 { font-size: 1.5rem; }
+  .stats-row { gap: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo-section">
+    <img src="logo.png" alt="VoiceLink">
+  </div>
+
+  <div class="hero-text">
+    <div class="badge">Pilotaż · MyDr EDM</div>
+    <h1>Zgłoś placówkę<br>do <span class="highlight">pilotażowego wdrożenia</span></h1>
+    <p>Wypełnij formularz — skontaktujemy się w&nbsp;ciągu 24h, żeby omówić szczegóły i&nbsp;uruchomić asystenta VoiceLink w&nbsp;Twojej placówce.</p>
+  </div>
+
+  <div class="form-card">
+    <form id="pilotForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="first_name">Imię</label>
+          <input type="text" id="first_name" name="first_name" placeholder="Jan" required>
+        </div>
+        <div class="field">
+          <label for="last_name">Nazwisko</label>
+          <input type="text" id="last_name" name="last_name" placeholder="Kowalski" required>
+        </div>
+        <div class="field full">
+          <label for="facility_name">Nazwa placówki</label>
+          <input type="text" id="facility_name" name="facility_name" placeholder="Przychodnia TwójLekarz" required>
+        </div>
+        <div class="field">
+          <label for="phone">Numer telefonu</label>
+          <input type="tel" id="phone" name="phone" placeholder="+48 600 000 000" required>
+        </div>
+        <div class="field">
+          <label for="email">Adres e-mail</label>
+          <input type="email" id="email" name="email" placeholder="jan@przychodnia.pl" required>
+        </div>
+      </div>
+      <button type="submit" class="submit-btn" id="submitBtn">Zgłoś placówkę do pilotażu</button>
+    </form>
+    <div class="status-msg" id="statusMsg"></div>
+  </div>
+
+  <div class="footer-info">
+    <p>VoiceLink sp. z o.o. · <a href="https://voicelink.pl">voicelink.pl</a> · kontakt@voicelink.pl</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-mini"><div class="stat-mini-value">&lt;2s</div><div class="stat-mini-label">Czas odpowiedzi</div></div>
+    <div class="stat-mini"><div class="stat-mini-value">24/7</div><div class="stat-mini-label">Dostępność</div></div>
+    <div class="stat-mini"><div class="stat-mini-value">∞</div><div class="stat-mini-label">Równoległych rozmów</div></div>
+    <div class="stat-mini"><div class="stat-mini-value emerald">100%</div><div class="stat-mini-label">Odebranych</div></div>
+  </div>
+</div>
+
+<script>
+emailjs.init('HGEiMxeVnjuWFS63t');
+
+document.getElementById('pilotForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const btn = document.getElementById('submitBtn');
+  const msg = document.getElementById('statusMsg');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Wysyłanie...';
+  msg.className = 'status-msg';
+
+  const params = {
+    first_name: document.getElementById('first_name').value,
+    last_name: document.getElementById('last_name').value,
+    facility_name: document.getElementById('facility_name').value,
+    phone: document.getElementById('phone').value,
+    email: document.getElementById('email').value
+  };
+
+  emailjs.send('service_w7yn8pc', 'template_lcttebq', params)
+    .then(function() {
+      msg.textContent = 'Zgłoszenie wysłane! Odezwiemy się w ciągu 24h.';
+      msg.className = 'status-msg success visible';
+      btn.innerHTML = 'Wysłano ✓';
+      document.getElementById('pilotForm').reset();
+      setTimeout(function() {
+        btn.disabled = false;
+        btn.innerHTML = 'Zgłoś placówkę do pilotażu';
+      }, 4000);
+    })
+    .catch(function(err) {
+      msg.textContent = 'Błąd wysyłania. Spróbuj ponownie lub napisz na kontakt@voicelink.pl';
+      msg.className = 'status-msg error visible';
+      btn.disabled = false;
+      btn.innerHTML = 'Zgłoś placówkę do pilotażu';
+      console.error('EmailJS error:', err);
+    });
+});
+</script>
+
+</body>
+</html>
